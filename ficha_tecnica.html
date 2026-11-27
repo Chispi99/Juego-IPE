@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ficha Técnica — Unicornio Verde (IPE II · Tema 3)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: #eef3f7;
+    color: #16222c;
+    font-size: 10.2pt;
+    line-height: 1.38;
+  }
+  .toolbar {
+    max-width: 210mm;
+    margin: 0 auto 12px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111b23;
+    color: #e6f0f5;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .toolbar button {
+    background: #10b981;
+    color: #041711;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page {
+    max-width: 210mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 12mm 14mm;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .page { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+    [contenteditable="true"] { background: transparent !important; border-bottom: 1px dashed #cbd5e1; }
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid #10b981;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 16pt;
+    color: #0f172a;
+  }
+  .header .sub {
+    font-size: 9.5pt;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .tag-box {
+    text-align: right;
+    font-size: 8.8pt;
+    color: #065f46;
+    font-weight: 700;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #f8fafc;
+  }
+  .box h2 {
+    margin: 0 0 5px 0;
+    font-size: 10.5pt;
+    color: #0f766e;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 3px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  th {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  [contenteditable="true"] {
+    background: #fefce8;
+    padding: 1px 4px;
+    border-radius: 3px;
+    outline: none;
+  }
+  ul {
+    margin: 4px 0 0 0;
+    padding-left: 16px;
+  }
+  li { margin-bottom: 3px; }
+  .pill-afi { color: #047857; font-weight: 700; }
+  .pill-asir { color: #0e7490; font-weight: 700; }
+  .footer-note {
+    margin-top: 8px;
+    font-size: 8.5pt;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>💡 Haz clic en los recuadros amarillos para escribir los nombres de tu equipo antes de imprimir en 1 página.</span>
+  <button onclick="window.print()">🖨️ Imprimir / Guardar PDF (1 página)</button>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>FICHA TÉCNICA · UNICORNIO VERDE ROYALE</h1>
+      <div class="sub">Itinerario Personal para la Empleabilidad II (IPE II) · Tema 3: Habilidades emprendedoras, innovación y sostenibilidad</div>
+    </div>
+    <div class="tag-box">
+      2º AFI + 2º ASIR<br>
+      Archivo único: <code>unicornio_verde.html</code>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="box">
+      <h2>1. Datos Generales y Herramienta</h2>
+      <ul>
+        <li><strong>Título:</strong> Unicornio Verde Royale: Arena Cooperativa</li>
+        <li><strong>Herramienta elegida:</strong> IA (Juego en tiempo real estilo <em>Clash Royale</em> en un único archivo <strong>HTML/CSS/JS + Canvas</strong> ejecutable en cualquier navegador sin instalación).</li>
+        <li><strong>Duración:</strong> Escalable a <strong>5 minutos por jugador</strong> (mínimo 15 min para 3 personas; 20 min para 4; 25 min para 5).</li>
+        <li><strong>Modalidad:</strong> Presencial (teclado simultáneo/ratón) y Online (pantalla compartida).</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>2. Integrantes del Equipo y Reparto</h2>
+      <table>
+        <thead>
+          <tr><th>Nombre y Apellidos</th><th>Grupo</th><th>Responsabilidad / Rol</th></tr>
+        </thead>
+        <tbody>
+          <tr><td contenteditable="true">[Nombre Integrante 1]</td><td contenteditable="true">2º AFI</td><td contenteditable="true">Mazo AFI (Finanzas & Negocio), Teclas 1-4 + A/S</td></tr>
+          <tr><td contenteditable="true">[Nombre Integrante 2]</td><td contenteditable="true">2º ASIR</td><td contenteditable="true">Mazo ASIR (Sistemas & Tech), Teclas Q-R + K/L</td></tr>
+          <tr><td contenteditable="true">[Nombre Integrante 3]</td><td contenteditable="true">2º AFI / ASIR</td><td contenteditable="true">Puesto 3: Estrategia, Compliance UE [B] y Poderes [Z-V]</td></tr>
+          <tr><td contenteditable="true">[Nombre Integrante 4 (si aplica)]</td><td contenteditable="true">2º AFI / ASIR</td><td contenteditable="true">Sinergias, equilibrio táctico y QA</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box" style="margin-bottom:10px;">
+    <h2>3. Mecánica Cooperativa Multidisciplinar (AFI + ASIR + Compliance)</h2>
+    <div class="grid-2" style="margin-bottom:0;margin-top:4px;">
+      <div>
+        <strong>Puestos Operativos en Tiempo Real:</strong>
+        <ul>
+          <li><span class="pill-afi">Puesto 1 · 2º AFI (Elixir Verde · Teclas 1-4 + A/S):</span> Despliega tropas, defensas y finanzas verdes (<em>Canvas</em>, <em>Effectuation</em>, <em>Stage-Gate</em>, <em>Fondos Verdes</em>, <em>Economía Circular</em>, <em>17 ODS</em>, <em>KPIs</em>).</li>
+          <li><span class="pill-asir">Puesto 2 · 2º ASIR (Elixir Cian · Teclas Q-R + K/L):</span> Despliega infraestructura técnica y software (<em>IoT</em>, <em>Big Data</em>, <em>Scrum</em>, <em>MVP Lean</em>, <em>Six Sigma</em>, <em>Lab 3D/VR</em>, <em>Kaggle</em>, <em>Ley IA UE</em>).</li>
+          <li><span style="color:#7c3aed;font-weight:700;">Puesto 3 · Estrategia & Compliance (Teclas B y Z-V):</span> Ejecuta <strong>Auditorías Legales UE (-15 Riesgo)</strong> y activa los <strong>Poderes Tácticos de Equipo</strong>.</li>
+        </ul>
+      </div>
+      <div>
+        <strong>Sinergias en Vivo, Coronas y Victoria Royale:</strong>
+        <ul>
+          <li><strong>Combos en el Carril:</strong> Cuando una unidad AFI y otra ASIR coinciden en el mismo carril detonan una <strong>Sinergia AFI+ASIR</strong> (curación, aura dorada y daño en área).</li>
+          <li><strong>Riesgo Regulatorio / Greenwashing:</strong> Cartas trampa baratas disparan el Riesgo. En 100 cae una <em>Multa de Bruselas</em> si el Puesto 3 no audita a tiempo.</li>
+          <li><strong>Ganador Decisivo Royale:</strong> Destruir la Sede enemiga otorga <strong>¡Victoria Instantánea de 3 Coronas!</strong> Al agotarse el tiempo, gana quien más coronas sume (con desempate por vida de torres y nota oficial).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="box" style="margin-bottom:10px;">
+    <h2>4. Guía Breve de Partida (Paso a Paso)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:22%;">Fase</th><th style="width:58%;">Qué ocurre en pantalla y en el equipo</th><th style="width:20%;">Tiempo aprox.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lobby Inicial</strong></td>
+          <td>Configurad los nombres, especialidad (AFI/ASIR) y tipo de emprendimiento (Fig. 3.1). Se crean automáticamente <strong>N asaltos de 5:00 min</strong> (1 por integrante).</td>
+          <td>1 min</td>
+        </tr>
+        <tr>
+          <td><strong>Min 0:00 – 3:15</strong></td>
+          <td>Batalla en 2 carriles en tiempo real. Desplegad unidades/hechizos con ratón o teclado simultáneo para frenar crisis (<em>Humo Greenwashing</em>, <em>Inversor Buzzword</em>, <em>Bot Riesgo UE</em>) y juntar combos AFI+ASIR.</td>
+          <td>3:15 / asalto</td>
+        </tr>
+        <tr>
+          <td><strong>Min 3:15 (Pausa)</strong></td>
+          <td><strong>Dilema del Consejo:</strong> La arena se pausa para debatir y resolver un caso real del Tema 3. Acertarlo da +3 Elixir, cura torres, baja Riesgo y activa <strong>Elixir ×2</strong>.</td>
+          <td>~30 seg</td>
+        </tr>
+        <tr>
+          <td><strong>Min 3:15 – 5:00</strong></td>
+          <td><strong>¡ELIXIR ×2!</strong> Empuje final para derribar torres enemigas y sumar Coronas antes del relevo al siguiente capitán de asalto o la Auditoría Final.</td>
+          <td>1:45 / asalto</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <h2>5. Cobertura Curricular del Tema 3</h2>
+    <p style="margin:2px 0 0 0;">
+      <strong>3.1</strong> Las 10 habilidades emprendedoras y fondos verdes ·
+      <strong>3.2</strong> Tipologías de emprendimiento (Fig. 3.1) ·
+      <strong>3.3</strong> Innovación incremental vs. radical/disruptiva, sostenibilidad y bienestar ·
+      <strong>3.4</strong> Las 7 metodologías (<em>Lean Startup</em>, <em>Design Thinking</em>, <em>Canvas</em>, <em>Scrum</em>, <em>Six Sigma</em>, <em>Stage-Gate</em>, <em>Effectuation</em>) ·
+      <strong>3.5</strong> Trabajo colaborativo multidisciplinar ·
+      <strong>3.6</strong> Competencia digital (IoT, <em>Big Data</em>, Teams/Slack/Trello, <em>crowdsourcing</em>, VR/3D, Ley de IA UE 2023) ·
+      <strong>3.7</strong> Estrategia ambiental, 17 ODS (Agenda 2030), KPIs, economía circular y prevención del <em>greenwashing</em>.
+    </p>
+  </div>
+
+  <div class="footer-note">
+    <span>Herramienta de apoyo integrada: botón «📚 Chuleta Tema 3» en la barra superior del juego.</span>
+    <span>Equipo: <span contenteditable="true">[Nombre del Equipo]</span></span>
+  </div>
+</div>
+
+</body>
+</html>
