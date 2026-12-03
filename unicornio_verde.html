@@ -142,6 +142,40 @@
   .venture-stats dt { font-size: .72rem; color: var(--muted); letter-spacing: .035em; }
   .venture-stats dd { margin: 2px 0 0; font: 700 1rem Consolas, monospace; }
   .launch-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 13px 20px; background: #17272a; }
+  .arena-picker { margin: 16px 0 0; min-width: 0; }
+  .arena-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .arena-option { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; background: #18292e; }
+  .arena-option input { margin: 0; accent-color: #82e4ad; }
+  .arena-option:has(:checked) { background: #20372f; border-color: #85d9a8; }
+  .arena-option:focus-within { outline: 2px solid #ffe09c; outline-offset: 2px; }
+  .arena-option canvas { width: 48px; height: 36px; border-radius: 4px; image-rendering: pixelated; }
+  .arena-option small, .arena-option strong { display: block; }
+  .arena-option small { color: var(--muted); font-size: .76rem; margin-bottom: 2px; }
+  .arena-option strong { font-size: .93rem; line-height: 1.15; }
+  .arena-location { text-align: center; color: #ffdb91; font-weight: 700; font-size: .83rem; margin: 5px 0; }
+  .mode-picker { display:flex; flex-wrap:wrap; align-items:center; gap:9px 18px; margin:0 0 16px; padding:13px 18px; background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+  .mode-picker label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .mode-picker input { accent-color:#87deb3; }
+  .duel-names label { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px; margin:7px 0; }
+  .duel-names input { min-width:0; width:100%; }
+  .duel-team { min-width:0; }
+  .duel-team section { border:1px solid var(--border); background:var(--panel); border-top:3px solid #78d9ac; padding:10px; margin-bottom:8px; border-radius:10px; }
+  #duelRed section { border-top-color:#f39192; }
+  #duelRed .cr-drop { background:#ffa9a2; }
+  #duelRed .cr-card[aria-pressed="true"] { outline-color:#ffa9a2; }
+  .duel-team h3 { margin:0; overflow-wrap:anywhere; font-size:1rem; }
+  .duel-seat-info { margin:4px 0 9px; color:var(--muted); font-size:.82rem; }
+  .duel-team .cr-card img { width:42px; height:42px; }
+  .duel-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  .duel-actions button { flex:auto; padding:6px; }
+  .duel-elixir { display:block; color:#b6edda; margin:4px 0 8px; font-size:.9rem; }
+  .duel-active :is(#afiDock,#asirDock,#player3Console,.dock-selector) { display:none !important; }
+  @media(max-width:860px) {
+    .duel-active .battle-stage { grid-template-areas:"score" "field" "green" "red"; }
+    #duelGreen { grid-area:green; } #duelRed { grid-area:red; }
+  }
+  @media (max-width: 1000px) { .arena-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .arena-option canvas { width: 28px; height: 28px; } .arena-option { gap: 5px; padding: 7px 4px; } }
   .match-duration { display: flex; align-items: center; gap: 12px; }
   .match-duration > .ui-icon { width: 24px; height: 24px; color: #d4bd83; }
   .match-duration .field-label { margin: 0 0 3px; }
@@ -658,9 +692,16 @@
   </nav>
 
   <div id="lobbyBattleTab">
+    <div class="mode-picker" role="radiogroup" aria-label="Modo de juego" onchange="updateMatchMode()">
+      <strong>Modo de juego</strong>
+      <label><input type="radio" name="matchMode" value="0" checked> Cooperativo contra la IA</label>
+      <label><input type="radio" name="matchMode" value="2"> Duelo local · 1 contra 1</label>
+      <label><input type="radio" name="matchMode" value="4"> Por parejas · 2 contra 2</label>
+    </div>
     <div class="setup-grid">
       <section class="setup-panel">
         <h2 class="panel-heading"><span class="heading-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-team"/></svg></span> Vuestro equipo</h2>
+        <div id="coopRoster">
         <label class="field-label" for="companyInput">Nombre de la empresa</label>
         <input id="companyInput" type="text" value="EcoPulse Royale S.L." maxlength="34" placeholder="Nombre de vuestra startup" />
         <div class="roster-tools">
@@ -673,6 +714,8 @@
           </div>
         </div>
         <div id="playersList"></div>
+        </div>
+        <div id="duelRoster" class="duel-names hidden"></div>
       </section>
       <section class="setup-panel">
         <h2 class="panel-heading"><span class="heading-icon gold"><svg class="ui-icon" aria-hidden="true"><use href="#icon-tower"/></svg></span> Emprendimiento</h2>
@@ -682,6 +725,11 @@
         <dl id="ventureStats" class="venture-stats" aria-label="Estadísticas iniciales"></dl>
       </section>
     </div>
+    <section class="setup-panel arena-picker">
+      <h2 class="panel-heading" id="arenaChoiceTitle"><span class="heading-icon gold"><svg class="ui-icon" aria-hidden="true"><use href="#icon-swords"/></svg></span> Elegid la arena</h2>
+      <p class="panel-hint" id="arenaModeHint">Con cada nivel aumentan la vida y el daño de los enemigos, y llegan más oleadas por minuto.</p>
+      <div class="arena-options" id="arenaChoices" role="radiogroup" aria-labelledby="arenaChoiceTitle"></div>
+    </section>
     <div class="launch-strip">
       <div class="match-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><div><span class="field-label">Duración prevista</span><strong id="durationTxt"></strong></div></div>
       <button class="btn-play launch-button" onclick="startMatch()"><svg class="ui-icon" aria-hidden="true"><use href="#icon-play"/></svg> Entrar en la arena</button>
@@ -698,6 +746,7 @@
 <!-- PANTALLA 2: ARENA ROYALE -->
 <section id="arenaScreen" class="hidden" data-dock="afi">
   <div class="battle-stage">
+    <div class="duel-team hidden" id="duelGreen"></div>
     <nav class="dock-selector" aria-label="Puesto de juego">
       <button data-dock="afi" aria-controls="afiDock" aria-pressed="true" onclick="showDock('afi')">AFI</button>
       <button data-dock="asir" aria-controls="asirDock" aria-pressed="false" onclick="showDock('asir')">ASIR</button>
@@ -751,6 +800,7 @@
 
       <div class="arena-field">
         <canvas id="arenaCanvas" width="520" height="620" aria-label="Arena de combate con dos carriles"></canvas>
+        <p class="arena-location" id="battlefieldName"></p>
         <div class="arena-toast hidden" id="arenaToast" role="status"></div>
         <div class="pause-cover hidden" id="pauseCover"><button class="btn-play" onclick="toggleManualPause()">▶ Reanudar partida</button></div>
       </div>
@@ -771,6 +821,7 @@
     </div>
 
     <!-- DOCK DERECHO: 2º ASIR -->
+    <div class="duel-team hidden" id="duelRed"></div>
     <div class="side-dock" id="asirDock">
       <div class="dock-header">
         <span style="color:#67e8f9;" id="asirDockTitle">🖥️ 2º ASIR · Sistemas</span>
@@ -825,6 +876,9 @@
       <button class="btn-secondary" onclick="closeModal('rulesModal')">Cerrar</button>
     </div>
     <ul style="line-height:1.55;padding-left:18px;">
+      <li><strong>Duelo local.</strong> Verde defiende abajo y Rojo arriba. Cada puesto elige cartas, despliega por carril y ordena disparar a sus torres cuando hay un blanco al alcance. Los atajos aparecen en cada mano. El último minuto da elixir doble.</li>
+      <li><strong>Cuatro jugadores.</strong> Cada bando tiene dos torres centrales. Cada lateral vale una corona y derribar ambas centrales da la victoria de tres coronas. En parejas, cada jugador dirige las dos torres de su carril.</li>
+      <li><strong>Arenas.</strong> Elegid uno de los cuatro niveles antes de empezar. La dificultad se mantiene durante todos los asaltos, también cuando se activa el elixir doble.</li>
       <li><strong>Cooperación AFI + ASIR:</strong> AFI elige carta con <code>1–4</code> y despliega con <code>A/S</code>. ASIR elige con <code>Q/W/E/R</code> y despliega con <code>K/L</code>. Cada mazo conserva su selección. Si eliges una carta con el ratón, el siguiente clic en la arena usa esa carta aunque tu compañero elija otra con el teclado.</li>
       <li><strong>Sinergias en Vivo:</strong> Cuando una unidad AFI y otra ASIR se acercan en el mismo carril, explotan en una onda dorada que cura y daña enemigos.</li>
       <li><strong>Poderes Morados:</strong> Son las <em>Habilidades Emprendedoras (3.1.1)</em> de cada compañero. Púlsalos en momentos críticos.</li>
@@ -1002,6 +1056,29 @@ const TEAM_SKILLS = [
   }}
 ];
 
+const BATTLEFIELDS = [
+  {
+    name: "Valle Esmeralda", difficulty: "Fácil", hpFactor: 0.75, damageFactor: 0.80, intervalFactor: 1.30,
+    landmark: "pines", ground: "#345645", tile: "#385c47", detail: "#476a4e", path: "#687250",
+    bank: "#8d8b61", deepWater: "#185259", water: "#287777", ripple: "#77b2a4"
+  },
+  {
+    name: "Paso de Ámbar", difficulty: "Normal", hpFactor: 1, damageFactor: 1, intervalFactor: 1,
+    landmark: "rocks", ground: "#805e42", tile: "#876546", detail: "#ae8759", path: "#b49262",
+    bank: "#c5a06e", deepWater: "#235564", water: "#387583", ripple: "#a5c9b0"
+  },
+  {
+    name: "Cumbre Helada", difficulty: "Difícil", hpFactor: 1.16, damageFactor: 1.12, intervalFactor: 0.84,
+    landmark: "snow", ground: "#719395", tile: "#799e9f", detail: "#accccc", path: "#9dadac",
+    bank: "#c8e4df", deepWater: "#315879", water: "#467b9a", ripple: "#d3f0f3"
+  },
+  {
+    name: "Caldera del Dragón", difficulty: "Muy difícil", hpFactor: 1.35, damageFactor: 1.25, intervalFactor: 0.70,
+    landmark: "basalt", ground: "#513d4d", tile: "#574251", detail: "#785462", path: "#82615e",
+    bank: "#503540", deepWater: "#9d3e38", water: "#d76836", ripple: "#ffd381"
+  }
+];
+
 const ENEMY_TYPES = [
   { id: "en_gw", name: "Humo Greenwashing", hp: 155, dmg: 26, spd: 62, rng: 22, atkRate: 0.9, riskOnHit: 2.5, color: "#fb923c" },
   { id: "en_buzz", name: "Inversor Buzzword", hp: 310, dmg: 42, spd: 44, rng: 24, atkRate: 1.1, riskOnHit: 1.5, color: "#facc15" },
@@ -1094,6 +1171,29 @@ const GLOSSARY_SECTIONS = [
    ========================================================================= */
 
 let state = { players: [], ventureId: "startup_verde", companyName: "EcoPulse Royale S.L.", totalRounds: 3 };
+const DUEL_KEYS = [
+  { cards:["1","2","3","4"], lanes:["a","s"], fire:"d" },
+  { cards:["7","8","9","0"], lanes:["j","k"], fire:"l" },
+  { cards:["z","x","c","v"], lanes:["f","g"], fire:"b" },
+  { cards:["u","i","o","p"], lanes:["arrowleft","arrowright"], fire:"arrowdown" }
+];
+const duelNames = ["Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4"];
+function duelSize() { return Number(document.querySelector('input[name="matchMode"]:checked').value); }
+function teamName(side) { return side === "ally" ? "Verde" : "Rojo"; }
+function updateMatchMode() {
+  const count = duelSize();
+  document.getElementById("coopRoster").classList.toggle("hidden", !!count);
+  const roster = document.getElementById("duelRoster");
+  roster.classList.toggle("hidden", !count);
+  roster.innerHTML = duelNames.slice(0,count).map((name,i) => `<label>J${i+1} · ${teamName(i % 2 ? "enemy" : "ally")}${count===4 ? (i<2 ? " · Izq." : " · Der.") : ""}
+    <input maxlength="22" aria-label="Nombre del jugador ${i+1}" value="${escapeAttr(name)}" oninput="duelNames[${i}]=this.value"></label>`).join("");
+  document.getElementById("arenaModeHint").textContent = count
+    ? "Ambos equipos comparten el terreno, el emprendimiento y las estadísticas iniciales."
+    : "Con cada nivel aumentan la vida y el daño de los enemigos, y llegan más oleadas por minuto.";
+  document.querySelectorAll(".arena-difficulty").forEach(el => el.classList.toggle("hidden", !!count));
+  if (count) document.getElementById("durationTxt").textContent = "5 min · Último minuto con elixir doble";
+  else renderPlayersList();
+}
 let arena = null;
 let rafId = null;
 let lastTs = 0;
@@ -1135,7 +1235,22 @@ function initLobby() {
   preloadSprites();
   loadPreset(3);
   renderVentures();
+  renderArenaChoices();
+  updateMatchMode();
   renderGlossary();
+}
+
+function renderArenaChoices() {
+  const choices = document.getElementById("arenaChoices");
+  choices.innerHTML = BATTLEFIELDS.map((field, i) => `
+    <label class="arena-option">
+      <input type="radio" name="battlefield" value="${i}" ${i === 0 ? "checked" : ""}>
+      <canvas width="96" height="72" aria-hidden="true"></canvas>
+      <span><small>Arena ${i + 1}<span class="arena-difficulty"> · ${field.difficulty}</span></small><strong>${field.name}</strong></span>
+    </label>`).join("");
+  choices.querySelectorAll("canvas").forEach((preview, i) => {
+    preview.getContext("2d").drawImage(battlefieldTerrains[i], 0, 217, 180, 135, 0, 0, preview.width, preview.height);
+  });
 }
 
 function loadPreset(n) {
@@ -1262,9 +1377,12 @@ function spawnMeleeSlash(x, y, color, angle = 0) {
 function startMatch() {
   showDock("afi");
   state.companyName = document.getElementById("companyInput").value.trim() || "EcoPulse Royale S.L.";
-  state.totalRounds = state.players.length;
+  const count = duelSize();
+  state.totalRounds = count ? 1 : state.players.length;
 
   const v = VENTURES.find(x => x.id === state.ventureId) || VENTURES[0];
+  const fieldIndex = Number(document.querySelector('input[name="battlefield"]:checked').value);
+  const battlefield = BATTLEFIELDS[fieldIndex];
   const afiQ = shuffle(AFI_CARDS), asirQ = shuffle(ASIR_CARDS);
   const startElix = v.towerBonus.startElixir || 5;
 
@@ -1274,6 +1392,9 @@ function startMatch() {
   }));
 
   arena = {
+    duel: count ? createDuel(count, startElix) : null,
+    battlefield, terrain: battlefieldTerrains[fieldIndex],
+    battlefieldLabel: `Arena ${fieldIndex + 1} · ${battlefield.name} · ${battlefield.difficulty}`,
     venture: v, round: 1, waveTimer: 300, dilemmaTriggeredInWave: false, doubleElixir: false,
     paused: false, manualPause: false, over: false, victory: false, endReason: "",
     allyCrowns: 0, enemyCrowns: 0, synergiesCount: 0, trapsCount: 0,
@@ -1283,7 +1404,7 @@ function startMatch() {
     asirHand: asirQ.slice(0, 4), asirQueue: asirQ.slice(4),
     selectedSlots: { afi: null, asir: null }, mouseSide: null, keyboardSide: "afi",
     units: [], projectiles: [], effects: [], floats: [], particles: [],
-    spawnTimer: 2.2, usedDilemmas: [], teamSkills, waterPhase: 0,
+    spawnTimer: 2.2 * battlefield.intervalFactor, usedDilemmas: [], teamSkills, waterPhase: 0,
     allyTowers: [
       { id: "ally_left", name: "Tesorería AFI", lane: "left", x: 125, y: 495, hp: v.towerBonus.afiHp, maxHp: v.towerBonus.afiHp, rng: 150, dmg: 38, atkRate: 0.9 / v.towerBonus.fireRate, cd: 0, king: false, recoil: 0, hitFlash: 0 },
       { id: "ally_right", name: "Sistemas ASIR", lane: "right", x: 395, y: 495, hp: v.towerBonus.asirHp, maxHp: v.towerBonus.asirHp, rng: 150, dmg: 38, atkRate: 0.9 / v.towerBonus.fireRate, cd: 0, king: false, recoil: 0, hitFlash: 0 },
@@ -1296,25 +1417,144 @@ function startMatch() {
     ]
   };
 
+  if (arena.duel) {
+    arena.battlefieldLabel = `Arena ${fieldIndex + 1} · ${battlefield.name}`;
+    arena.enemyTowers = arena.allyTowers.map(t => ({ ...t, id: "red_" + t.id, y: 620-t.y }));
+  }
+  if ((count || state.players.length) === 4) {
+    splitKingTower(arena.allyTowers);
+    splitKingTower(arena.enemyTowers);
+  }
+  document.getElementById("arenaScreen").classList.toggle("duel-active", !!count);
+  for (const id of ["duelGreen","duelRed"]) document.getElementById(id).classList.toggle("hidden", !count);
   document.getElementById("lobbyScreen").classList.add("hidden");
   document.getElementById("finalScreen").classList.add("hidden");
   document.getElementById("arenaScreen").classList.remove("hidden");
   ["topHudCenter", "pauseBtn", "restartBtn"].forEach(id => document.getElementById(id).classList.remove("hidden"));
-  document.getElementById("topTitle").textContent = state.companyName;
+  document.getElementById("topHudCenter").classList.toggle("hidden", !!count);
+  document.getElementById("topTitle").textContent = count ? (count === 4 ? "Parejas · 2 contra 2" : "Duelo · 1 contra 1") : state.companyName;
+  document.getElementById("battlefieldName").textContent = arena.battlefieldLabel;
   window.scrollTo(0, 0);
   for (const tower of arena.allyTowers) tower.sprite = createTowerSprite(tower, true);
-  for (const tower of arena.enemyTowers) tower.sprite = createTowerSprite(tower, false);
+  for (const tower of arena.enemyTowers) {
+    tower.maxHp = Math.round(tower.maxHp * (count ? 1 : battlefield.hpFactor));
+    tower.hp = tower.maxHp;
+    tower.dmg = Math.round(tower.dmg * (count ? 1 : battlefield.damageFactor));
+    tower.sprite = createTowerSprite(tower, false);
+  }
 
   updatePauseButton();
-  renderHands();
-  renderPowers();
+  if (count) renderDuelStations();
+  else { renderHands(); renderPowers(); }
   updateArenaHUD();
-  showToast(`⚔️ ¡Asalto 1! Capitán: ${state.players[0].name}`);
+  showToast(count ? "Verde defiende abajo · Rojo defiende arriba" : `⚔️ ¡Asalto 1! Capitán: ${state.players[0].name}`);
 
   lastTs = performance.now();
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(gameLoop);
   playTone(660, 0.12);
+}
+
+function splitKingTower(towers) {
+  const index = towers.findIndex(t => t.king);
+  const king = towers[index];
+  const halves = ["left","right"].map((lane, i) => {
+    const hp = i ? Math.ceil(king.maxHp / 2) : Math.floor(king.maxHp / 2);
+    return { ...king, lane, id: king.id + "_" + lane, x: i ? 304 : 216, hp, maxHp: hp };
+  });
+  towers.splice(index, 1, ...halves);
+}
+
+function createDuel(count, startElixir) {
+  const afi = AFI_CARDS.filter(c => !c.trap), asir = ASIR_CARDS.filter(c => !c.trap);
+  const decks = count === 2 ? [shuffle([...afi,...asir])] : [shuffle(afi), shuffle(asir)];
+  const players = DUEL_KEYS.slice(0,count).map((keys, i) => {
+    const deck = decks[Math.floor(i/2)];
+    return { id:i, name:duelNames[i].trim() || `Jugador ${i+1}`, team:i%2 ? "enemy" : "ally",
+      lane:count === 2 ? null : i<2 ? "left" : "right", keys,
+      hand:deck.slice(0,4), queue:deck.slice(4), elixir:startElixir, selected:null };
+  });
+  return { players, mouseSeat:null, lastSeat:0 };
+}
+
+function duelKeyLabel(key) {
+  return ({arrowleft:"←",arrowright:"→",arrowdown:"↓"})[key] || key.toUpperCase();
+}
+
+function renderDuelStations() {
+  for (const [team, id] of [["ally","duelGreen"],["enemy","duelRed"]]) {
+    document.getElementById(id).innerHTML = arena.duel.players.filter(p => p.team===team).map(p => `
+      <section><h3>J${p.id+1} · ${escapeHtml(p.name)}</h3>
+        <p class="duel-seat-info">${teamName(team)} · ${team==="ally" ? "Abajo" : "Arriba"} · ${p.lane ? (p.lane==="left" ? "Torres izquierdas" : "Torres derechas") : "Todas las torres"}</p>
+        <strong class="duel-elixir" id="duelElixir${p.id}"></strong>
+        <div class="hand-2x2" id="duelHand${p.id}"></div>
+        <div class="duel-actions">
+          <button class="btn-secondary" onclick="deployDuelLane(${p.id},0)">Izq. [${duelKeyLabel(p.keys.lanes[0])}]</button>
+          <button class="btn-secondary" onclick="deployDuelLane(${p.id},1)">Der. [${duelKeyLabel(p.keys.lanes[1])}]</button>
+          <button class="btn-secondary" onclick="fireDuelTowers(${p.id})">Disparar torres [${duelKeyLabel(p.keys.fire)}]</button>
+        </div></section>`).join("");
+  }
+  arena.duel.players.forEach(renderDuelHand);
+}
+
+function renderDuelHand(p) {
+  document.getElementById("duelHand"+p.id).innerHTML = p.hand.map((c,i) => `
+    <button class="cr-card" title="${escapeAttr(c.mini)}" aria-pressed="${p.selected===i}" ${p.elixir<c.cost ? "disabled" : ""}
+      onclick="selectDuelCard(${p.id},${i},true)" oncontextmenu="event.preventDefault(); inspectCard('${c.id}')">
+      <span class="cr-drop ${p.team==="ally" ? "drop-afi" : "drop-asir"}">${c.cost}</span>
+      <span class="cr-key">${duelKeyLabel(p.keys.cards[i])}</span>
+      <img src="${ART_SVGS[c.id]}" alt=""><span class="cr-title">${escapeHtml(c.name)}</span>
+    </button>`).join("");
+}
+
+function selectDuelCard(id, slot, mouse = false) {
+  if (!isBattleActive() || !arena.duel) return;
+  const p = arena.duel.players[id];
+  p.selected = p.selected === slot ? null : slot;
+  arena.duel.lastSeat = id;
+  if (mouse) arena.duel.mouseSeat = id;
+  if (p.selected === null && arena.duel.mouseSeat === id) arena.duel.mouseSeat = null;
+  renderDuelHand(p);
+}
+
+function duelPointerPlayer() {
+  const {players,mouseSeat,lastSeat} = arena.duel;
+  if (mouseSeat !== null && players[mouseSeat].selected !== null) return players[mouseSeat];
+  if (players[lastSeat].selected !== null) return players[lastSeat];
+  return players.find(p => p.selected !== null);
+}
+
+function deployDuelLane(id, lane) {
+  if (!isBattleActive() || !arena.duel) return;
+  const p = arena.duel.players[id];
+  const slot = p.selected ?? 0;
+  const y = p.hand[slot].kind === "spell" ? 125 : 420;
+  deployDuelCard(p, slot, lane ? 395 : 125, p.team === "ally" ? y : 620-y);
+}
+
+function deployDuelCard(p, slot, x, y) {
+  const card = p.hand[slot];
+  if (p.elixir < card.cost) { spawnFloatText(x,y,"Falta elixir","#f87171"); return; }
+  p.elixir = Math.min(10, p.elixir - card.cost + (card.boostElixir || 0));
+  p.queue.push(card);
+  p.hand[slot] = p.queue.shift();
+  p.selected = null;
+  if (arena.duel.mouseSeat === p.id) arena.duel.mouseSeat = null;
+  playCardOnField(card, p.team, card.id.startsWith("afi_") ? "afi" : "asir", x, y, p.id);
+  renderDuelHand(p);
+}
+
+function fireDuelTowers(id) {
+  if (!isBattleActive() || !arena.duel) return;
+  const p = arena.duel.players[id];
+  const towers = p.team === "ally" ? arena.allyTowers : arena.enemyTowers;
+  let fired = false;
+  for (const tower of towers) {
+    if (tower.hp > 0 && tower.cd <= 0 && (!p.lane || tower.lane===p.lane)) {
+      if (tryFireTower(tower,p.team)) fired = true;
+    }
+  }
+  if (!fired) showToast(`J${id+1} · Sin blanco a tiro o torres en recarga`);
 }
 
 function isBattleActive() {
@@ -1334,11 +1574,16 @@ function updateSimulation(dt) {
   arena.waterPhase += dt * 36;
   if (arena.auditCd > 0) arena.auditCd = Math.max(0, arena.auditCd - dt);
   arena.waveTimer = Math.max(0, arena.waveTimer - dt);
+  if (arena.duel) arena.doubleElixir = arena.waveTimer <= 60;
   const elixRate = arena.doubleElixir ? 0.92 : 0.48;
-  arena.afiElixir = Math.min(10, arena.afiElixir + elixRate * dt);
-  arena.asirElixir = Math.min(10, arena.asirElixir + elixRate * dt);
+  if (arena.duel) {
+    for (const p of arena.duel.players) p.elixir = Math.min(10, p.elixir + elixRate * dt);
+  } else {
+    arena.afiElixir = Math.min(10, arena.afiElixir + elixRate * dt);
+    arena.asirElixir = Math.min(10, arena.asirElixir + elixRate * dt);
+  }
 
-  if (!arena.dilemmaTriggeredInWave && arena.waveTimer <= 105) {
+  if (!arena.duel && !arena.dilemmaTriggeredInWave && arena.waveTimer <= 105) {
     arena.dilemmaTriggeredInWave = true;
     openWaveDilemma();
     return;
@@ -1349,10 +1594,10 @@ function updateSimulation(dt) {
     return;
   }
 
-  arena.spawnTimer -= dt;
-  if (arena.spawnTimer <= 0) {
+  if (!arena.duel) arena.spawnTimer -= dt;
+  if (!arena.duel && arena.spawnTimer <= 0) {
     const baseInterval = arena.doubleElixir ? 4.8 : 7.2;
-    arena.spawnTimer = Math.max(3.5, baseInterval - arena.round * 0.3);
+    arena.spawnTimer = Math.max(3.5, baseInterval - arena.round * 0.3) * arena.battlefield.intervalFactor;
     spawnEnemyWave();
   }
 
@@ -1373,7 +1618,7 @@ function updateSimulation(dt) {
         u.spawnCd -= dt;
         if (u.spawnCd <= 0) {
           u.spawnCd = u.spawnEvery;
-          spawnUnit(u.side, u.dept, u.spawnUnit, u.x, u.y - 24);
+          spawnUnit(u.side, u.dept, u.spawnUnit, u.x, u.y + (u.side === "ally" ? -24 : 24), u.owner);
         }
       }
       if (u.dmg) {
@@ -1394,7 +1639,7 @@ function updateSimulation(dt) {
       if (u.healCd <= 0) {
         u.healCd = 2.2;
         for (const a of arena.units) {
-          if (a.side === "ally" && a.hp > 0 && dist(u, a) < 80) {
+          if (a.side === u.side && a.hp > 0 && dist(u, a) < 80) {
             a.hp = Math.min(a.maxHp, a.hp + u.healPulse);
             spawnFloatText(a.x, a.y - 12, `+${u.healPulse}`, "#34d399");
           }
@@ -1402,15 +1647,15 @@ function updateSimulation(dt) {
       }
     }
 
-    if (u.side === "ally" && !u.synergized && u.tag !== "trap") {
+    if ((u.side === "ally" || arena.duel) && !u.synergized && u.tag !== "trap") {
       for (const other of arena.units) {
-        if (other.side === "ally" && other.hp > 0 && other.dept !== u.dept && other.tag !== "trap" && dist(u, other) < 75) {
+        if (other.side === u.side && other.hp > 0 && other.dept !== u.dept && other.tag !== "trap" && dist(u, other) < 75) {
           u.synergized = true; other.synergized = true;
           u.synergyBoost = true; other.synergyBoost = true;
           u.hp = Math.min(u.maxHp, u.hp + 70); other.hp = Math.min(other.maxHp, other.hp + 70);
           arena.synergiesCount++;
           arena.effects.push({ x: (u.x + other.x) / 2, y: (u.y + other.y) / 2, r: 10, maxR: 75, life: 0.45, color: "#fbbf24" });
-          for (const en of arena.units) if (en.side === "enemy" && dist(u, en) < 95) en.hp -= 55;
+          for (const en of arena.units) if (en.side !== u.side && dist(u, en) < 95) en.hp -= 55;
           spawnFloatText((u.x + other.x) / 2, (u.y + other.y) / 2 - 16, "¡SINERGIA AFI+ASIR!", "#fbbf24", true);
           playTone(784, 0.09);
           break;
@@ -1431,7 +1676,10 @@ function updateSimulation(dt) {
           applyDamage(target, finalDmg, u);
         }
         if (u.elixirOnHit && arena.risk < 45) {
-          arena.afiElixir = Math.min(10, arena.afiElixir + u.elixirOnHit);
+          if (arena.duel) {
+            const p = arena.duel.players[u.owner];
+            p.elixir = Math.min(10, p.elixir + u.elixirOnHit);
+          } else arena.afiElixir = Math.min(10, arena.afiElixir + u.elixirOnHit);
           spawnFloatText(u.x, u.y - 12, `+💧`, "#6ee7b7");
         }
       }
@@ -1439,8 +1687,12 @@ function updateSimulation(dt) {
       const dir = u.side === "ally" ? -1 : 1;
       const laneX = u.x < 260 ? 125 : 395;
       let tx = laneX, ty = u.y + dir * 80;
-      if (u.side === "ally" && u.y < 140) tx = 260;
-      if (u.side === "enemy" && u.y > 480) tx = 260;
+      if ((arena.duel || arena.allyTowers.length === 4) && (u.side === "ally" ? u.y < 286 : u.y > 334)) {
+        const towers = u.side === "ally" ? arena.enemyTowers : arena.allyTowers;
+        const goal = towers.find(t => !t.king && t.hp > 0 && t.x === laneX)
+          || towers.filter(t => t.hp > 0).sort((a,b) => dist(u,a) - dist(u,b))[0];
+        if (goal) { tx = goal.x; ty = goal.y; }
+      } else if (u.side === "ally" ? u.y < 140 : u.y > 480) tx = 260;
       const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
       u.facing = dx >= 0 ? 1 : -1;
       u.x += (dx / d) * u.spd * spdMult * dt;
@@ -1509,30 +1761,27 @@ function updateSimulation(dt) {
     playTone(180, 0.25, "sawtooth");
   }
 
-  if (arena.allyTowers.find(t => t.king).hp <= 0) {
-    endMatch(false, "Vuestra Sede Unicornio Verde cayó ante las crisis del mercado.");
-    return;
-  }
-
-  updateArenaHUD();
+  if (!arena.over) updateArenaHUD();
 }
 
 function updateTowers(towers, side, dt) {
   for (const t of towers) {
     if (t.hp <= 0 || (side === "enemy" && t.king && t.shieldBroken)) continue;
     t.cd -= dt;
-    if (t.cd <= 0) {
-      const target = findNearestTarget({ x: t.x, y: t.y, side }, t.rng);
-      if (target) {
-        t.cd = t.atkRate;
-        t.recoil = 1.0;
-        const color = side === "ally" ? (t.lane === "right" ? "#22d3ee" : "#34d399") : "#f87171";
-        const muzzleY = t.y + (side === "ally" ? -14 : 14);
-        fireProjectile({ x: t.x, y: muzzleY, side, isTower: true }, target, t.dmg, color);
-        spawnParticle(t.x, muzzleY, (Math.random() - 0.5) * 8, side === "ally" ? -20 : 20, color, 4.5, 0.28, "smoke");
-      }
-    }
+    if (!arena.duel && t.cd <= 0) tryFireTower(t, side);
   }
+}
+
+function tryFireTower(t, side) {
+  const target = findNearestTarget({ x:t.x, y:t.y, side }, t.rng);
+  if (!target) return false;
+  t.cd = t.atkRate;
+  t.recoil = 1;
+  const color = side === "ally" ? (t.lane === "right" ? "#22d3ee" : "#34d399") : "#f87171";
+  const muzzleY = t.y + (side === "ally" ? -14 : 14);
+  fireProjectile({ x:t.x, y:muzzleY, side, isTower:true }, target, t.dmg, color);
+  spawnParticle(t.x, muzzleY, (Math.random() - 0.5) * 8, side === "ally" ? -20 : 20, color, 4.5, 0.28, "smoke");
+  return true;
 }
 
 function findNearestTarget(entity, range) {
@@ -1570,13 +1819,25 @@ function applyDamage(target, dmg, attacker) {
 }
 
 function damageTower(t, dmg, attackerSide) {
-  if (t.hp <= 0) return;
+  if (t.hp <= 0 || arena.over) return;
   t.hp = Math.max(0, t.hp - dmg);
   t.hitFlash = 0.16;
   spawnSparks(t.x, t.y, attackerSide === "ally" ? "#fbbf24" : "#f87171", 6);
   spawnFloatText(t.x + (Math.random() * 20 - 10), t.y - 28, `-${dmg}`, attackerSide === "ally" ? "#fde047" : "#ef4444", true);
   if (t.hp === 0) {
     playTone(attackerSide === "ally" ? 880 : 190, 0.2);
+    const defending = attackerSide === "ally" ? arena.enemyTowers : arena.allyTowers;
+    if (t.king && defending.some(other => other.king && other.hp > 0)) {
+      showToast("Una torre central ha caído. ¡Queda la otra!");
+      return;
+    }
+    if (arena.duel) {
+      const score = attackerSide === "ally" ? "allyCrowns" : "enemyCrowns";
+      arena[score] = t.king ? 3 : arena[score] + 1;
+      if (t.king) endMatch(attackerSide === "ally", "Victoria por destrucción de la sede rival.");
+      else { showToast(`Corona para el equipo ${teamName(attackerSide)}`); updateArenaHUD(); }
+      return;
+    }
     if (attackerSide === "ally") {
       if (t.king) {
         arena.allyCrowns = 3;
@@ -1603,7 +1864,7 @@ function damageTower(t, dmg, attackerSide) {
 }
 
 function doPlayer3Audit() {
-  if (!isBattleActive()) return;
+  if (!isBattleActive() || arena.duel) return;
   if (arena.auditCd > 0) {
     showToast(`⏳ Auditoría en recarga (${Math.ceil(arena.auditCd)}s)`);
     playTone(200, 0.08);
@@ -1667,16 +1928,34 @@ canvasEl.addEventListener("mousemove", (ev) => {
 canvasEl.addEventListener("mouseleave", () => { hoverPos = null; });
 canvasEl.addEventListener("click", (ev) => {
   if (!isBattleActive()) return;
+  const r = ev.target.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width * 520, y = (ev.clientY - r.top) / r.height * 620;
+  if (arena.duel) {
+    const p = duelPointerPlayer();
+    if (p) deployDuelCard(p, p.selected, x, y);
+    return;
+  }
   const side = canvasCardSide();
   if (!side) return;
-  const r = ev.target.getBoundingClientRect();
-  deploySelectedAt(side, ((ev.clientX - r.left) / r.width) * 520, ((ev.clientY - r.top) / r.height) * 620);
+  deploySelectedAt(side, x, y);
 });
 
 window.addEventListener("keydown", (ev) => {
   if (!isBattleActive() || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
   if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
   const k = ev.key.toLowerCase();
+  if (arena.duel) {
+    for (const p of arena.duel.players) {
+      const card = p.keys.cards.indexOf(k), lane = p.keys.lanes.indexOf(k);
+      if (card >= 0) selectDuelCard(p.id, card);
+      else if (lane >= 0) deployDuelLane(p.id, lane);
+      else if (p.keys.fire === k) fireDuelTowers(p.id);
+      else continue;
+      ev.preventDefault();
+      break;
+    }
+    return;
+  }
   if (["1","2","3","4"].includes(k)) { selectHandCard("afi", Number(k) - 1); return; }
   if (k === "a" || k === "s") {
     if (arena.selectedSlots.afi === null) selectHandCard("afi", 0);
@@ -1711,7 +1990,6 @@ function deploySelectedAt(side, x, y) {
     return;
   }
 
-  let deployY = card.kind !== "spell" && y < 326 ? 345 : y;
   if (side === "afi") arena.afiElixir -= card.cost; else arena.asirElixir -= card.cost;
 
   queue.push(card);
@@ -1727,35 +2005,52 @@ function deploySelectedAt(side, x, y) {
     arena.asirElixir = Math.min(10, arena.asirElixir + card.boostElixir * 0.5);
   }
 
+  playCardOnField(card, "ally", side, x, y);
+  renderHand(side);
+}
+
+function cardDeploymentY(card, team, y) {
+  if (card.kind === "spell") return y;
+  let homeY = team === "ally" ? y : 620-y;
+  if (homeY < 326) homeY = 345;
+  if (card.kind === "building") homeY = Math.max(365, Math.min(520, homeY));
+  return team === "ally" ? homeY : 620-homeY;
+}
+
+function playCardOnField(card, team, dept, x, y, owner = null) {
+  const deployY = cardDeploymentY(card, team, y);
   if (card.kind === "spell") {
     arena.effects.push({ x, y: deployY, r: 12, maxR: card.radius, life: 0.5, color: card.color });
     for (const u of arena.units) {
       if (Math.hypot(u.x - x, u.y - deployY) <= card.radius) {
-        if (u.side === "enemy") { u.hp -= card.dmg; if (card.stun) u.stun = Math.max(u.stun, card.stun); }
+        if (u.side !== team) { u.hp -= card.dmg; if (card.stun) u.stun = Math.max(u.stun, card.stun); }
         else { if (card.healAlly) u.hp = Math.min(u.maxHp, u.hp + card.healAlly); if (card.buffAlly) u.buff = Math.max(u.buff, card.buffAlly); }
       }
-      }
-    for (const t of arena.enemyTowers) if (t.hp > 0 && Math.hypot(t.x - x, t.y - deployY) <= card.radius) damageTower(t, Math.round(card.dmg * 0.6), "ally");
+    }
+    const towers = team === "ally" ? arena.enemyTowers : arena.allyTowers;
+    for (const t of towers) if (t.hp > 0 && Math.hypot(t.x - x, t.y - deployY) <= card.radius) damageTower(t, Math.round(card.dmg * 0.6), team);
     spawnFloatText(x, deployY - 14, card.name, card.color);
     playTone(680, 0.11);
   } else if (card.kind === "building") {
-    spawnUnit("ally", side, { ...card, life: card.life, spawnCd: 2.0 }, x, Math.max(365, Math.min(520, deployY)));
+    spawnUnit(team, dept, { ...card, spawnCd: 2.0 }, x, deployY, owner);
     playTone(460, 0.09);
   } else {
     const n = card.count || 1;
     for (let i = 0; i < n; i++) {
       const ox = n > 1 ? (i - (n - 1) / 2) * 22 : 0;
-      spawnUnit("ally", side, card, Math.max(45, Math.min(475, x + ox)), deployY);
+      spawnUnit(team, dept, card, Math.max(45, Math.min(475, x + ox)), deployY, owner);
     }
     playTone(580, 0.08);
   }
-  renderHand(side);
 }
 
-function spawnUnit(side, dept, tpl, x, y) {
+function spawnUnit(side, dept, tpl, x, y, owner = null) {
+  const scaleEnemy = side === "enemy" && !arena.duel;
+  const hp = scaleEnemy ? Math.round(tpl.hp * arena.battlefield.hpFactor) : tpl.hp;
+  const dmg = scaleEnemy ? Math.round((tpl.dmg || 0) * arena.battlefield.damageFactor) : (tpl.dmg || 0);
   arena.units.push({
-    artId: tpl.id, side, dept, name: tpl.name, kind: tpl.kind || "troop",
-    hp: tpl.hp, maxHp: tpl.hp, dmg: tpl.dmg || 0, spd: tpl.spd || 45, rng: tpl.rng || 24,
+    artId: tpl.id, side, dept, owner, name: tpl.name, kind: tpl.kind || "troop",
+    hp, maxHp: hp, dmg, spd: tpl.spd || 45, rng: tpl.rng || 24,
     atkRate: tpl.atkRate || 1.0, splash: tpl.splash || 0, healPulse: tpl.healPulse || 0,
     elixirOnHit: tpl.elixirOnHit || 0, riskOnHit: tpl.riskOnHit || 0, life: tpl.life || 999,
     spawnEvery: tpl.spawnEvery || 0, spawnUnit: tpl.spawnUnit || null, spawnCd: tpl.spawnCd || 0,
@@ -1767,7 +2062,7 @@ function spawnUnit(side, dept, tpl, x, y) {
 }
 
 function useTeamSkill(idx) {
-  if (!isBattleActive()) return;
+  if (!isBattleActive() || arena.duel) return;
   const sk = arena.teamSkills[idx];
   if (!sk || sk.charges <= 0) return;
   sk.charges--;
@@ -1877,8 +2172,9 @@ function startNextWave() {
   arena.waveTimer = 300;
   arena.dilemmaTriggeredInWave = false;
   arena.doubleElixir = false;
-  const enKing = arena.enemyTowers.find(t => t.king);
-  if (enKing && enKing.shieldBroken) { enKing.shieldBroken = false; enKing.hp = enKing.maxHp; }
+  for (const t of arena.enemyTowers) {
+    if (t.king && t.shieldBroken) { t.shieldBroken = false; t.hp = t.maxHp; }
+  }
   arena.paused = false;
   lastTs = performance.now();
   // Re-render cards and powers so the new captain's UI is correct
@@ -1891,6 +2187,13 @@ function startNextWave() {
 function finishMatchByTime() {
   const aHp = arena.allyTowers.reduce((a, t) => a + Math.max(0, t.hp), 0);
   const eHp = arena.enemyTowers.reduce((a, t) => a + Math.max(0, t.hp), 0);
+  if (arena.duel) {
+    const crowns = arena.allyCrowns - arena.enemyCrowns;
+    const difference = crowns || aHp - eHp;
+    const reason = crowns ? "Victoria por coronas al agotarse el tiempo." : `Vida restante de las torres: Verde ${aHp} · Rojo ${eHp}.`;
+    endMatch(difference === 0 ? null : difference > 0, reason);
+    return;
+  }
   let won = false;
   let reason = "";
 
@@ -1913,6 +2216,7 @@ function finishMatchByTime() {
 }
 
 function endMatch(won, reason) {
+  if (arena.over) return;
   arena.over = true; arena.victory = won; arena.endReason = reason;
   cancelAnimationFrame(rafId);
 
@@ -1920,6 +2224,17 @@ function endMatch(won, reason) {
   ["topHudCenter", "pauseBtn"].forEach(id => document.getElementById(id).classList.add("hidden"));
   const fs = document.getElementById("finalScreen");
   fs.classList.remove("hidden");
+  if (arena.duel) {
+    const winner = won === null ? null : won ? "ally" : "enemy";
+    const names = team => arena.duel.players.filter(p => p.team===team).map(p=>escapeHtml(p.name)).join(" y ");
+    fs.innerHTML = `<div class="lobby-wrap"><section class="lobby-card" style="text-align:center">
+      <p class="arena-location">${arena.battlefieldLabel}</p>
+      <h2>${winner ? "Gana el equipo "+teamName(winner) : "Empate"}</h2>
+      <p>Verde · ${names("ally")} <strong>${arena.allyCrowns} – ${arena.enemyCrowns}</strong> Rojo · ${names("enemy")}</p>
+      <p>${escapeHtml(reason)}</p><button class="btn-play" onclick="confirmRestart(true)">Volver al vestíbulo</button>
+      </section></div>`;
+    return;
+  }
 
   let rank = "🏢 Pyme Sostenible Resiliente";
   if (!won) rank = "💥 Startup Superada por las Crisis del Mercado";
@@ -1954,6 +2269,7 @@ function endMatch(won, reason) {
       <div class="lobby-card" style="text-align:center;max-width:820px;">
         
         <!-- BANNER ROYALE VICTORIA / DERROTA -->
+        <p class="arena-location">${arena.battlefieldLabel}</p>
         <div class="cr-final-banner ${won ? 'win' : 'loss'}">
           ${won ? '🏆 ¡VICTORIA ROYALE! 🏆' : '💀 ¡DERROTA! 💀'}
         </div>
@@ -2066,12 +2382,7 @@ function showDock(side) {
   });
 }
 
-function updateArenaHUD() {
-  const cap = state.players[arena.round - 1] || state.players[0];
-
-  const m = String(Math.floor(arena.waveTimer / 60)).padStart(2, "0");
-  const s = String(Math.floor(arena.waveTimer % 60)).padStart(2, "0");
-
+function updateCoopResources() {
   document.getElementById("riskTxt").textContent = Math.round(arena.risk);
   document.getElementById("riskFill").style.width = `${arena.risk}%`;
 
@@ -2088,7 +2399,11 @@ function updateArenaHUD() {
     if (bs) bs.disabled = arena.asirElixir < arena.asirHand[i].cost;
   }
 
-  // Marcador de Coronas Clash Royale en Header
+}
+
+function updateArenaHUD() {
+  const m = String(Math.floor(arena.waveTimer / 60)).padStart(2, "0");
+  const s = String(Math.floor(arena.waveTimer % 60)).padStart(2, "0");
   for (let i = 1; i <= 3; i++) {
     const elA = document.getElementById(`crAlly${i}`);
     if (elA) elA.classList.toggle("earned", arena.allyCrowns >= i);
@@ -2106,6 +2421,19 @@ function updateArenaHUD() {
     crTimer.classList.toggle("double", arena.doubleElixir);
   }
   const crRound = document.getElementById("crWaveRound");
+  if (arena.duel) {
+    crRound.textContent = arena.duel.players.length === 2 ? "Duelo local · 1 contra 1" : "Por parejas · 2 contra 2";
+    for (const p of arena.duel.players) {
+      const el = document.getElementById("duelElixir"+p.id);
+      const value = `Elixir · ${p.elixir.toFixed(1)} / 10`;
+      if (el.textContent !== value) el.textContent = value;
+      const buttons = document.getElementById("duelHand"+p.id).children;
+      p.hand.forEach((card,i) => { buttons[i].disabled = p.elixir < card.cost; });
+    }
+    return;
+  }
+  updateCoopResources();
+  const cap = state.players[arena.round - 1] || state.players[0];
   if (crRound) crRound.textContent = `Asalto ${arena.round}/${state.totalRounds} · ${cap.name} (${cap.role === "COMPLIANCE" ? "EST" : cap.role})`;
 
   // Nombres de los puestos en Docks
@@ -2195,7 +2523,7 @@ function renderPowers() {
   if (p3Box) p3Box.innerHTML = p3Html.join("");
 }
 
-function createArenaTerrain() {
+function createArenaTerrain(field) {
   const terrain = document.createElement("canvas");
   terrain.width = canvasEl.width;
   terrain.height = canvasEl.height;
@@ -2203,59 +2531,68 @@ function createArenaTerrain() {
   const { width, height } = terrain;
 
   // El terreno es fijo. Solo el agua, las tropas y sus efectos se animan en cada fotograma.
-  ctx.fillStyle = "#345645";
+  ctx.fillStyle = field.ground;
   ctx.fillRect(0, 0, width, height);
   for (let row = 0; row < height / 32; row++) {
     for (let col = 0; col < width / 32; col++) {
       const x = col * 32, y = row * 32;
       if ((row + col) % 2 === 0) {
-        ctx.fillStyle = "#385c47";
+        ctx.fillStyle = field.tile;
         ctx.fillRect(x, y, 32, 32);
       }
       const offset = (row * 13 + col * 7) % 21;
-      ctx.fillStyle = "#476a4e";
+      ctx.fillStyle = field.detail;
       ctx.fillRect(x + offset, y + 10, 2, 4);
       ctx.fillRect(x + offset + 3, y + 12, 2, 2);
     }
   }
   for (const x of [125, 395]) {
-    ctx.fillStyle = "#546547";
+    ctx.fillStyle = field.detail;
     ctx.fillRect(x - 32, 49, 64, height - 99);
-    ctx.fillStyle = "#687250";
+    ctx.fillStyle = field.path;
     ctx.fillRect(x - 26, 49, 52, height - 99);
     for (let y = 69; y < height - 50; y += 24) {
-      ctx.fillStyle = "#7c805c";
+      ctx.fillStyle = "rgba(255,235,201,0.18)";
       ctx.fillRect(x - 19 + y % 17, y, 16, 3);
-      ctx.fillStyle = "#57694b";
+      ctx.fillStyle = "rgba(31,35,38,0.16)";
       ctx.fillRect(x + 8, y + 10, 11, 2);
     }
   }
-  ctx.fillStyle = "#66734e";
+  ctx.fillStyle = field.path;
   for (const y of [58, 548]) ctx.fillRect(125, y, 270, 17);
-  // Los pinares enmarcan el tablero y dejan libres ambos carriles.
+  // El relieve queda fuera de los carriles de combate.
   for (const edge of [0, width]) {
     for (const [offset, y, scale] of [[15,44,1.4],[36,59,1],[11,81,1],[19,187,1.2],[35,205,.8],[12,263,.9],[27,377,1],[11,395,1.3],[23,524,1],[43,567,1],[15,586,1.5]]) {
       const x = edge === 0 ? offset : edge - offset;
       ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-      ctx.fillStyle = "#2a493c"; ctx.fillRect(-9, -1, 22, 4);
-      ctx.fillStyle = "#766746"; ctx.fillRect(-2, -5, 4, 7);
-      for (let tier = 0; tier < 3; tier++) {
-        const radius = 5 + tier * 3, top = -24 + tier * 6;
-        ctx.fillStyle = "#24473b";
-        ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(radius, top + 12); ctx.lineTo(-radius, top + 12); ctx.fill();
-        ctx.fillStyle = "#496d4f";
-        ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(-radius, top + 12); ctx.lineTo(-2, top + 9); ctx.fill();
+      ctx.fillStyle = "rgba(19,31,34,0.26)"; ctx.fillRect(-9, -1, 22, 4);
+      if (field.landmark === "rocks" || field.landmark === "basalt") {
+        const volcanic = field.landmark === "basalt";
+        ctx.fillStyle = volcanic ? "#352d3b" : "#805641";
+        ctx.fillRect(-10, -9, 20, 10); ctx.fillRect(-6, -17, 12, 12);
+        ctx.fillStyle = volcanic ? "#6d515b" : "#ca9b68";
+        ctx.fillRect(-6, -18, 12, 4); ctx.fillRect(-10, -10, 7, 3);
+        ctx.fillStyle = volcanic ? "#ec8c55" : "#a17b56"; ctx.fillRect(2, -13, 2, 8);
+      } else {
+        ctx.fillStyle = "#766746"; ctx.fillRect(-2, -5, 4, 7);
+        for (let tier = 0; tier < 3; tier++) {
+          const radius = 5 + tier * 3, top = -24 + tier * 6;
+          ctx.fillStyle = field.landmark === "snow" ? "#456670" : "#24473b";
+          ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(radius, top + 12); ctx.lineTo(-radius, top + 12); ctx.fill();
+          ctx.fillStyle = field.landmark === "snow" ? "#dceae4" : "#496d4f";
+          ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(-radius, top + 12); ctx.lineTo(-2, top + 9); ctx.fill();
+        }
       }
       ctx.restore();
     }
   }
-  ctx.fillStyle = "#8d8b61";
+  ctx.fillStyle = field.bank;
   ctx.fillRect(0, 288, width, 44);
-  ctx.fillStyle = "#185259";
+  ctx.fillStyle = field.deepWater;
   ctx.fillRect(0, 292, width, 36);
-  ctx.fillStyle = "#287777";
+  ctx.fillStyle = field.water;
   ctx.fillRect(0, 298, width, 24);
-  ctx.fillStyle = "#4c9087";
+  ctx.fillStyle = field.ripple;
   ctx.fillRect(0, 295, width, 3);
 
   for (const x of [90, 360]) {
@@ -2277,7 +2614,7 @@ function createArenaTerrain() {
   return terrain;
 }
 
-const arenaTerrain = createArenaTerrain();
+const battlefieldTerrains = BATTLEFIELDS.map(createArenaTerrain);
 
 function createTowerSprite(tower, ally) {
   const sprite = document.createElement("canvas");
@@ -2315,8 +2652,8 @@ function createTowerSprite(tower, ally) {
 function drawArena() {
   const ctx = canvasEl.getContext("2d");
   const W = canvasEl.width, H = canvasEl.height;
-  ctx.drawImage(arenaTerrain, 0, 0);
-  ctx.fillStyle = "#77b2a4";
+  ctx.drawImage(arena.terrain, 0, 0);
+  ctx.fillStyle = arena.battlefield.ripple;
   for (let i = 0; i < W + 40; i += 46) {
     const x = ((i + arena.waterPhase) % (W + 20)) - 20;
     if ((x > 72 && x < 162) || (x > 342 && x < 432)) continue;
@@ -2324,15 +2661,17 @@ function drawArena() {
     ctx.fillRect(x + 4, 316, 8, 2);
   }
 
-  const side = canvasCardSide();
-  if (side) {
-    const selCard = (side === "afi" ? arena.afiHand : arena.asirHand)[arena.selectedSlots[side]];
-    ctx.fillStyle = side === "afi" ? "rgba(16,185,129,0.12)" : "rgba(6,182,212,0.12)";
+  const player = arena.duel ? duelPointerPlayer() : null;
+  const side = arena.duel ? null : canvasCardSide();
+  if (player || side) {
+    const selCard = player ? player.hand[player.selected] : (side === "afi" ? arena.afiHand : arena.asirHand)[arena.selectedSlots[side]];
+    const team = player ? player.team : "ally";
+    ctx.fillStyle = team === "enemy" ? "rgba(244,95,98,0.15)" : side === "asir" ? "rgba(6,182,212,0.12)" : "rgba(16,185,129,0.12)";
     if (selCard.kind === "spell") ctx.fillRect(0, 0, W, H);
-    else ctx.fillRect(0, 328, W, H - 328);
+    else ctx.fillRect(0, team === "ally" ? 326 : 0, W, H - 326);
 
     if (hoverPos) {
-      const gx = hoverPos.x, gy = selCard.kind !== "spell" && hoverPos.y < 328 ? 345 : hoverPos.y;
+      const gx = hoverPos.x, gy = cardDeploymentY(selCard, team, hoverPos.y);
       ctx.save();
       ctx.strokeStyle = selCard.color; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.arc(gx, gy, selCard.radius || 28, 0, Math.PI * 2); ctx.stroke();
